@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="es-US">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f111a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Roque-Voz-App</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
+  <style>
+    :root {
+      --bg: #0f111a;
+      --surface: rgba(24, 27, 40, 0.86);
+      --surface-2: rgba(34, 38, 56, 0.90);
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #6366f1;
+      --border: #2e334a;
+      --danger: #ef4444;
+      --mark: rgba(99, 102, 241, 0.34);
+      --mark-border: #818cf8;
+    }
+
+    body[data-theme="light"] {
+      --bg: #f4f5f9;
+      --surface: rgba(255, 255, 255, 0.88);
+      --surface-2: rgba(233, 236, 245, 0.92);
+      --text: #111827;
+      --muted: #4b5563;
+      --accent: #4f46e5;
+      --border: #cfd5e3;
+      --danger: #dc2626;
+      --mark: rgba(79, 70, 229, 0.24);
+      --mark-border: #4f46e5;
+    }
+
+    body[data-theme="pink"] {
+      --bg: #26111c;
+      --surface: rgba(56, 24, 41, 0.88);
+      --surface-2: rgba(77, 34, 57, 0.92);
+      --text: #fff1f6;
+      --muted: #f3bfd4;
+      --accent: #ec4899;
+      --border: #6e3152;
+      --danger: #fb7185;
+      --mark: rgba(236, 72, 153, 0.36);
+      --mark-border: #f472b6;
+    }
+
+    * {
+      box-sizing: border-box;
+      transition: none !important;
+      animation: none !important;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      background: transparent !important;
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        linear-gradient(rgba(15, 17, 26, 0.72), rgba(15, 17, 26, 0.84)),
+        url("./bg-app.jpeg") center / cover no-repeat;
+    }
+
+    body[data-theme="light"]::before {
+      background:
+        linear-gradient(rgba(244, 245, 249, 0.80), rgba(244, 245, 249, 0.90)),
+        url("./bg-app.jpeg") center / cover no-repeat;
+    }
+
+    body[data-theme="pink"]::before {
+      background:
+        linear-gradient(rgba(38, 17, 28, 0.74), rgba(38, 17, 28, 0.86)),
+        url("./bg-app.jpeg") center / cover no-repeat;
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 460px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 10px;
+      backdrop-filter: blur(4px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .icon-box {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--accent);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 13px;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .icon-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .icon-box.fallback img {
+      display: none;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 15px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tag {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .themes, .toolbar, .sliders, .playback {
+      display: grid;
+      gap: 6px;
+    }
+
+    .themes { grid-template-columns: repeat(3, 1fr); }
+    .toolbar { grid-template-columns: repeat(4, 1fr); }
+    .sliders { grid-template-columns: 1fr 1fr; gap: 8px; }
+    .playback { grid-template-columns: 1.4fr 0.8fr; gap: 8px; }
+
+    button, select, textarea {
+      font-family: inherit;
+      color: var(--text);
+    }
+
+    button {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      border-radius: 9px;
+      padding: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button.active {
+      outline: 2px solid var(--accent);
+      border-color: var(--accent);
+    }
+
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    button.danger {
+      background: transparent;
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .stats {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 0 2px;
+    }
+
+    .tracker {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      backdrop-filter: blur(4px);
+    }
+
+    .tracker-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .tracker-top strong {
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tracker-bar {
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      overflow: hidden;
+    }
+
+    .tracker-fill {
+      width: 0%;
+      height: 100%;
+      background: var(--accent);
+    }
+
+    .tracker-snippet {
+      font-size: 12px;
+      line-height: 1.35;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .editor-frame {
+      position: relative;
+      width: 100%;
+      flex: 1 1 auto;
+      min-height: 165px;
+      max-height: 38dvh;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      backdrop-filter: blur(4px);
+    }
+
+    .highlight-layer {
+      display: none;
+      position: absolute;
+      inset: 0;
+      padding: 10px 12px;
+      font-size: 15px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow-y: auto;
+      scroll-behavior: smooth;
+      color: var(--muted);
+      z-index: 2;
+    }
+
+    .editor-frame.reading .highlight-layer {
+      display: block;
+    }
+
+    .editor-frame.reading textarea {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .highlight-layer mark {
+      background: var(--mark);
+      color: var(--text);
+      border-left: 3px solid var(--mark-border);
+      border-radius: 4px;
+      padding: 1px 3px;
+    }
+
+    textarea {
+      width: 100%;
+      height: 100%;
+      min-height: 165px;
+      resize: none;
+      background: transparent;
+      border: 0;
+      padding: 10px 12px;
+      font-size: 15px;
+      line-height: 1.45;
+      outline: none;
+      overflow-y: auto;
+      scroll-behavior: smooth;
+    }
+
+    .controls {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      backdrop-filter: blur(4px);
+    }
+
+    select {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+
+    .slider-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .slider-head strong {
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .step-btns {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+    }
+
+    .step-btns button {
+      padding: 4px 0;
+      font-size: 11px;
+      border-radius: 6px;
+      background: var(--surface);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      margin: 0;
+    }
+
+    .status {
+      font-size: 12px;
+      color: var(--muted);
+      padding: 0 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  </style>
+</head>
+<body data-theme="dark">
+  <main class="shell">
+    <header>
+      <div class="brand">
+        <div class="icon-box" id="iconBox">
+          <img
+            src="./icon-192.png"
+            alt="Roque-Voz-App"
+            onerror="document.getElementById('iconBox').classList.add('fallback')"
+          />
+          <span>RV</span>
+        </div>
+        <h1>Roque-Voz-App</h1>
+      </div>
+      <span class="tag">es-US</span>
+    </header>
+
+    <section class="themes" aria-label="Temas">
+      <button type="button" id="btnDark" class="active">Oscuro</button>
+      <button type="button" id="btnLight">Claro</button>
+      <button type="button" id="btnPink">Rosado</button>
+    </section>
+
+    <section class="stats">
+      <span id="charCount">0 / 5000 car.</span>
+      <span id="wordCount">0 palabras</span>
+      <span id="posCount">Lote 0 / 0</span>
+    </section>
+
+    <section class="tracker" aria-label="Seguimiento de lectura">
+      <div class="tracker-top">
+        <span id="trackDirection">En espera</span>
+        <strong id="trackProgress">0%</strong>
+      </div>
+      <div class="tracker-bar">
+        <div class="tracker-fill" id="trackFill"></div>
+      </div>
+      <div class="tracker-snippet" id="trackSnippet">Sin lectura activa.</div>
+    </section>
+
+    <section class="toolbar">
+      <button type="button" id="pasteBtn">Pegar</button>
+      <button type="button" id="cutBtn">Cortar</button>
+      <button type="button" id="allBtn">Todo</button>
+      <button type="button" id="clearBtn">Limpiar</button>
+    </section>
+
+    <div class="editor-frame" id="editorFrame">
+      <div class="highlight-layer" id="highlightLayer" aria-live="polite"></div>
+      <textarea id="textInput" maxlength="5000" placeholder="Escribe o pega aquí tu texto (máx. 5000 caracteres)..."></textarea>
+    </div>
+
+    <section class="controls">
+      <select id="voiceSelect" aria-label="Voz en español estadounidense">
+        <option value="">Español EE. UU. (automático)</option>
+      </select>
+
+      <div class="sliders">
+        <div class="slider-box">
+          <div class="slider-head">
+            <label for="rateRange">Velocidad</label>
+            <strong id="rateVal">1.0x</strong>
+          </div>
+          <input type="range" id="rateRange" min="0.5" max="2" step="0.1" value="1" />
+          <div class="step-btns">
+            <button type="button" id="rateDown" aria-label="Bajar velocidad">−</button>
+            <button type="button" id="rateReset" aria-label="Reiniciar velocidad">1.0</button>
+            <button type="button" id="rateUp" aria-label="Subir velocidad">+</button>
+          </div>
+        </div>
+
+        <div class="slider-box">
+          <div class="slider-head">
+            <label for="pitchRange">Tono</label>
+            <strong id="pitchVal">1.0</strong>
+          </div>
+          <input type="range" id="pitchRange" min="0.5" max="2" step="0.1" value="1" />
+          <div class="step-btns">
+            <button type="button" id="pitchDown" aria-label="Bajar tono">−</button>
+            <button type="button" id="pitchReset" aria-label="Reiniciar tono">1.0</button>
+            <button type="button" id="pitchUp" aria-label="Subir tono">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="playback">
+        <button type="button" class="primary" id="playBtn">Reproducir audio</button>
+        <button type="button" class="danger" id="stopBtn">Detener</button>
+      </div>
+    </section>
+
+    <div class="status" id="statusText">Listo (es-US · máx. 5000).</div>
+  </main>
+
+  <script>
+    const APP_REPO = "Roque-Voz-App";
+    const TARGET_LANG = "es-US";
+    const MAX_CHARS = 5000;
+    const BATCH_MAX_CHARS = 380;
+
+    const editorFrame = document.getElementById("editorFrame");
+    const highlightLayer = document.getElementById("highlightLayer");
+    const textInput = document.getElementById("textInput");
+    const charCount = document.getElementById("charCount");
+    const wordCount = document.getElementById("wordCount");
+    const posCount = document.getElementById("posCount");
+    const trackDirection = document.getElementById("trackDirection");
+    const trackProgress = document.getElementById("trackProgress");
+    const trackFill = document.getElementById("trackFill");
+    const trackSnippet = document.getElementById("trackSnippet");
+    const voiceSelect = document.getElementById("voiceSelect");
+    const rateRange = document.getElementById("rateRange");
+    const pitchRange = document.getElementById("pitchRange");
+    const rateVal = document.getElementById("rateVal");
+    const pitchVal = document.getElementById("pitchVal");
+    const playBtn = document.getElementById("playBtn");
+    const stopBtn = document.getElementById("stopBtn");
+    const statusText = document.getElementById("statusText");
+
+    const themeBtns = {
+      dark: document.getElementById("btnDark"),
+      light: document.getElementById("btnLight"),
+      pink: document.getElementById("btnPink")
+    };
+
+    const themeColors = {
+      dark: "#0f111a",
+      light: "#f4f5f9",
+      pink: "#26111c"
+    };
+
+    let voices = [];
+    let isSpeaking = false;
+    let sessionId = 0;
+    let lastScrollTop = 0;
+    let userScrollLockUntil = 0;
+    let resumeOffset = 0;
+    let currentBatches = [];
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function enforceMaxChars(showNotice = true) {
+      if (textInput.value.length > MAX_CHARS) {
+        textInput.value = textInput.value.slice(0, MAX_CHARS);
+        if (showNotice) {
+          statusText.textContent = `Límite alcanzado: ${MAX_CHARS} caracteres.`;
+        }
+      }
+    }
+
+    function clampAudioParam(val) {
+      const n = Number(val);
+      if (Number.isNaN(n)) return 1.0;
+      return Math.min(2.0, Math.max(0.5, Math.round(n * 10) / 10));
+    }
+
+    function applyTheme(theme) {
+      const valid = ["dark", "light", "pink"].includes(theme) ? theme : "dark";
+      document.body.setAttribute("data-theme", valid);
+      localStorage.setItem(`${APP_REPO}_theme`, valid);
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute("content", themeColors[valid]);
+      Object.entries(themeBtns).forEach(([k, btn]) => btn.classList.toggle("active", k === valid));
+    }
+
+    function lockPortrait() {
+      if (screen.orientation && typeof screen.orientation.lock === "function") {
+        screen.orientation.lock("portrait").catch(() => {});
+      }
+    }
+
+    function updateStats(batchIdx = null, totalBatches = null) {
+      const text = textInput.value;
+      const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+      charCount.textContent = `${text.length} / ${MAX_CHARS} car.`;
+      wordCount.textContent = `${words} palabras`;
+      if (typeof batchIdx === "number" && typeof totalBatches === "number") {
+        posCount.textContent = `Lote ${batchIdx + 1} / ${totalBatches}`;
+      } else {
+        posCount.textContent = `Lote 0 / 0`;
+      }
+    }
+
+    function buildBatches(text, startOffset = 0) {
+      const sentences = [];
+      const re = /[^.!?\n]+[.!?\n]*|\n+/g;
+      let m;
+      while ((m = re.exec(text)) !== null) {
+        const raw = m[0];
+        if (!raw.trim()) continue;
+        const pad = raw.length - raw.trimStart().length;
+        const s = startOffset + m.index + pad;
+        const e = startOffset + m.index + raw.trimEnd().length;
+        sentences.push({ text: raw.trim(), start: s, end: e });
+      }
+
+      const batches = [];
+      let current = null;
+
+      for (const item of sentences) {
+        if (!current) {
+          current = { text: item.text, start: item.start, end: item.end };
+        } else if ((current.text.length + 1 + item.text.length) <= BATCH_MAX_CHARS) {
+          current.text += " " + item.text;
+          current.end = item.end;
+        } else {
+          batches.push(current);
+          current = { text: item.text, start: item.start, end: item.end };
+        }
+      }
+      if (current) batches.push(current);
+
+      if (!batches.length && text.trim()) {
+        batches.push({ text: text.trim(), start: startOffset, end: startOffset + text.length });
+      }
+      return batches;
+    }
+
+    function renderHighlightedBox(activeStart, activeEnd, batchIdx, totalBatches, label = "↓ bajando") {
+      const full = textInput.value;
+      const s = Math.max(0, Math.min(full.length, activeStart));
+      const e = Math.max(s, Math.min(full.length, activeEnd));
+
+      const before = escapeHtml(full.slice(0, s));
+      const active = escapeHtml(full.slice(s, e));
+      const after = escapeHtml(full.slice(e));
+
+      highlightLayer.innerHTML = `${before}<mark id="activeMark">${active}</mark>${after}`;
+      editorFrame.classList.add("reading");
+
+      const markEl = document.getElementById("activeMark");
+      if (markEl && Date.now() >= userScrollLockUntil) {
+        const target = Math.max(0, markEl.offsetTop - Math.round(highlightLayer.clientHeight * 0.25));
+        if (Math.abs(target - highlightLayer.scrollTop) > 8) {
+          highlightLayer.scrollTop = target;
+        }
+      }
+
+      const pct = full.length ? Math.round(Math.min(100, Math.max(0, (e / full.length) * 100))) : 0;
+      trackFill.style.width = `${pct}%`;
+      trackProgress.textContent = `${pct}%`;
+      trackDirection.textContent = label;
+      trackSnippet.textContent = `[Lote ${batchIdx + 1}/${totalBatches}] ${full.slice(s, e).replace(/\s+/g, " ").trim()}`;
+      resumeOffset = s;
+      updateStats(batchIdx, totalBatches);
+    }
+
+    function exitReadingView() {
+      editorFrame.classList.remove("reading");
+    }
+
+    function setRate(val, restartIfPlaying = true) {
+      const rate = clampAudioParam(val);
+      rateRange.value = rate.toFixed(1);
+      rateVal.textContent = `${rate.toFixed(1)}x`;
+      localStorage.setItem(`${APP_REPO}_rate`, rate.toFixed(1));
+      if (restartIfPlaying && isSpeaking) playSpeech(resumeOffset);
+    }
+
+    function setPitch(val, restartIfPlaying = true) {
+      const pitch = clampAudioParam(val);
+      pitchRange.value = pitch.toFixed(1);
+      pitchVal.textContent = pitch.toFixed(1);
+      localStorage.setItem(`${APP_REPO}_pitch`, pitch.toFixed(1));
+      if (restartIfPlaying && isSpeaking) playSpeech(resumeOffset);
+    }
+
+    function pickBestEsUsVoice(list) {
+      return (
+        list.find((v) => v.lang.toLowerCase().replace("_", "-") === "es-us") ||
+        list.find((v) => v.lang.toLowerCase().startsWith("es")) ||
+        null
+      );
+    }
+
+    function loadVoices() {
+      if (!("speechSynthesis" in window)) return;
+      voices = window.speechSynthesis.getVoices();
+      const prev = voiceSelect.value;
+      const esVoices = voices.filter((v) => v.lang.toLowerCase().startsWith("es"));
+      const pool = (esVoices.length ? esVoices : voices).sort((a, b) => {
+        const aUs = a.lang.toLowerCase().includes("us") ? -1 : 0;
+        const bUs = b.lang.toLowerCase().includes("us") ? -1 : 0;
+        return aUs - bUs || a.name.localeCompare(b.name);
+      });
+
+      voiceSelect.innerHTML = '<option value="">Español EE. UU. (automático)</option>';
+      pool.forEach((v) => {
+        const opt = document.createElement("option");
+        opt.value = v.name;
+        opt.textContent = `${v.name} (${v.lang})`;
+        voiceSelect.appendChild(opt);
+      });
+
+      if (prev && pool.some((v) => v.name === prev)) {
+        voiceSelect.value = prev;
+      } else {
+        const best = pickBestEsUsVoice(pool);
+        if (best) voiceSelect.value = best.name;
+      }
+    }
+
+    function stopSpeech() {
+      sessionId += 1;
+      isSpeaking = false;
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      exitReadingView();
+      trackDirection.textContent = "Detenido";
+      statusText.textContent = "Detenido.";
+    }
+
+    function playSpeech(startFrom = null) {
+      lockPortrait();
+      enforceMaxChars(true);
+      const fullText = textInput.value;
+      if (!fullText.trim()) {
+        statusText.textContent = "Escribe o pega un texto primero.";
+        return;
+      }
+      if (!("speechSynthesis" in window)) {
+        statusText.textContent = "Este navegador no soporta audio.";
+        return;
+      }
+
+      const selStart = textInput.selectionStart || 0;
+      const selEnd = textInput.selectionEnd || 0;
+      const offset = typeof startFrom === "number"
+        ? Math.max(0, Math.min(fullText.length, startFrom))
+        : (selStart > 0 && selStart < fullText.length && selStart === selEnd ? selStart : 0);
+
+      currentBatches = buildBatches(fullText.slice(offset), offset);
+      if (!currentBatches.length) return;
+
+      sessionId += 1;
+      const currentSession = sessionId;
+      isSpeaking = true;
+      userScrollLockUntil = 0;
+
+      const rate = clampAudioParam(rateRange.value);
+      const pitch = clampAudioParam(pitchRange.value);
+      const selected = voices.find((v) => v.name === voiceSelect.value) || pickBestEsUsVoice(voices);
+      const langToUse = selected && selected.lang.toLowerCase().includes("es")
+        ? selected.lang
+        : TARGET_LANG;
+
+      window.speechSynthesis.cancel();
+
+      function speakBatch(idx) {
+        if (currentSession !== sessionId || !isSpeaking) return;
+        if (idx >= currentBatches.length) {
+          isSpeaking = false;
+          resumeOffset = 0;
+          exitReadingView();
+          trackFill.style.width = "100%";
+          trackProgress.textContent = "100%";
+          trackDirection.textContent = "Completado";
+          trackSnippet.textContent = "Lectura por lotes finalizada.";
+          statusText.textContent = "Finalizado.";
+          updateStats();
+          return;
+        }
+
+        const batch = currentBatches[idx];
+        const utter = new SpeechSynthesisUtterance(batch.text);
+        if (selected) utter.voice = selected;
+        utter.lang = langToUse;
+        utter.rate = rate;
+        utter.pitch = pitch;
+
+        utter.onstart = () => {
+          if (currentSession !== sessionId) return;
+          renderHighlightedBox(batch.start, batch.end, idx, currentBatches.length, `↓ bajando (${idx + 1}/${currentBatches.length})`);
+          statusText.textContent = `Lote ${idx + 1}/${currentBatches.length} (${langToUse}) · ${rate.toFixed(1)}x`;
+        };
+
+        utter.onboundary = (ev) => {
+          if (currentSession !== sessionId) return;
+          const charIdx = typeof ev.charIndex === "number" ? ev.charIndex : 0;
+          const absStart = Math.min(fullText.length, batch.start + charIdx);
+          renderHighlightedBox(absStart, batch.end, idx, currentBatches.length, `↓ bajando (${idx + 1}/${currentBatches.length})`);
+        };
+
+        utter.onend = () => {
+          if (currentSession !== sessionId) return;
+          resumeOffset = batch.end;
+          speakBatch(idx + 1);
+        };
+
+        utter.onerror = () => {
+          if (currentSession !== sessionId) return;
+          isSpeaking = false;
+          exitReadingView();
+          trackDirection.textContent = "Error";
+          statusText.textContent = "Error al reproducir audio.";
+        };
+
+        window.speechSynthesis.speak(utter);
+      }
+
+      speakBatch(0);
+    }
+
+    themeBtns.dark.addEventListener("click", () => applyTheme("dark"));
+    themeBtns.light.addEventListener("click", () => applyTheme("light"));
+    themeBtns.pink.addEventListener("click", () => applyTheme("pink"));
+
+    textInput.addEventListener("input", () => {
+      enforceMaxChars(true);
+      resumeOffset = textInput.selectionStart || 0;
+      updateStats();
+    });
+    textInput.addEventListener("click", () => {
+      resumeOffset = textInput.selectionStart || 0;
+      updateStats();
+    });
+    textInput.addEventListener("keyup", () => {
+      resumeOffset = textInput.selectionStart || 0;
+      updateStats();
+    });
+
+    highlightLayer.addEventListener("scroll", () => {
+      const current = highlightLayer.scrollTop;
+      const diff = current - lastScrollTop;
+      lastScrollTop = current;
+      if (Math.abs(diff) > 2) {
+        userScrollLockUntil = Date.now() + 2500;
+        if (isSpeaking) {
+          trackDirection.textContent = diff > 0 ? "↓ bajando (manual)" : "↑ subiendo (manual)";
+        }
+      }
+    });
+
+    highlightLayer.addEventListener("click", () => {
+      if (!isSpeaking) exitReadingView();
+    });
+
+    rateRange.addEventListener("input", () => setRate(rateRange.value, false));
+    rateRange.addEventListener("change", () => setRate(rateRange.value, true));
+    document.getElementById("rateDown").addEventListener("click", () => setRate(Number(rateRange.value) - 0.1));
+    document.getElementById("rateReset").addEventListener("click", () => setRate(1.0));
+    document.getElementById("rateUp").addEventListener("click", () => setRate(Number(rateRange.value) + 0.1));
+
+    pitchRange.addEventListener("input", () => setPitch(pitchRange.value, false));
+    pitchRange.addEventListener("change", () => setPitch(pitchRange.value, true));
+    document.getElementById("pitchDown").addEventListener("click", () => setPitch(Number(pitchRange.value) - 0.1));
+    document.getElementById("pitchReset").addEventListener("click", () => setPitch(1.0));
+    document.getElementById("pitchUp").addEventListener("click", () => setPitch(Number(pitchRange.value) + 0.1));
+
+    document.getElementById("pasteBtn").addEventListener("click", async () => {
+      exitReadingView();
+      try {
+        const clip = await navigator.clipboard.readText();
+        const start = textInput.selectionStart;
+        const end = textInput.selectionEnd;
+        textInput.value = textInput.value.slice(0, start) + clip + textInput.value.slice(end);
+        enforceMaxChars(true);
+        updateStats();
+        statusText.textContent = "Texto pegado.";
+      } catch {
+        statusText.textContent = "Mantén pulsado el cuadro para pegar.";
+      }
+    });
+
+    document.getElementById("cutBtn").addEventListener("click", async () => {
+      exitReadingView();
+      const start = textInput.selectionStart;
+      const end = textInput.selectionEnd;
+      if (start === end) {
+        statusText.textContent = "Selecciona texto para cortar.";
+        return;
+      }
+      const selected = textInput.value.slice(start, end);
+      try { await navigator.clipboard.writeText(selected); } catch {}
+      textInput.value = textInput.value.slice(0, start) + textInput.value.slice(end);
+      updateStats();
+      statusText.textContent = "Texto cortado.";
+    });
+
+    document.getElementById("allBtn").addEventListener("click", () => {
+      exitReadingView();
+      textInput.focus();
+      textInput.select();
+      updateStats();
+    });
+
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      stopSpeech();
+      resumeOffset = 0;
+      currentBatches = [];
+      textInput.value = "";
+      trackFill.style.width = "0%";
+      trackProgress.textContent = "0%";
+      trackDirection.textContent = "En espera";
+      trackSnippet.textContent = "Sin lectura activa.";
+      updateStats();
+      statusText.textContent = "Limpio.";
+    });
+
+    playBtn.addEventListener("click", () => playSpeech());
+    stopBtn.addEventListener("click", stopSpeech);
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    applyTheme(localStorage.getItem(`${APP_REPO}_theme`) || "dark");
+    setRate(localStorage.getItem(`${APP_REPO}_rate`) || "1.0", false);
+    setPitch(localStorage.getItem(`${APP_REPO}_pitch`) || "1.0", false);
+    loadVoices();
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+    updateStats();
+    lockPortrait();
+  </script>
+</body>
+</html>
